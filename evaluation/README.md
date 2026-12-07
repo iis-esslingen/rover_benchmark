@@ -4,8 +4,8 @@ Lightweight Python utility library for evaluating Visual / Visual-Inertial SLAM 
 
 ## Features
 
-- **Position-only ground truth**: Uses `evo.core.metrics.PoseRelation.point_distance` for both APE and RPE because ROVER total-station ground truth provides 3D prism positions without orientation.
-- **Camera-to-prism calibration**: Built-in ROVER extrinsic calibrations for `d435i`, `t265`, and `pi_cam_02` (plus custom 4x4 matrices) to transform estimated camera-frame trajectories into the tracking prism frame before evaluation.
+- **Position-only ground truth**: Uses `evo.core.metrics.PoseRelation.point_distance` for both APE and RPE because ROVER total-station ground truth provides 3D positions (at the tracking prism aligned with the UGV's rotation axis) without orientation.
+- **Camera-to-rotation-axis calibration**: Built-in ROVER extrinsic calibrations for `d435i`, `t265`, and `pi_cam_02` (plus custom 4x4 matrices) to transform estimated trajectories from the front-mounted camera frames to the UGV's rotation axis before evaluation, compensating for the lever-arm offset during in-place rotations.
 - **Modality-aware alignment**: Automatically selects **Sim(3)** (`align=True, correct_scale=True`) for monocular visual-only runs and **SE(3)** (`align=True, correct_scale=False`) for metric modalities (`mono-inertial`, `stereo`, `stereo-inertial`, `rgbd`, `rgbd-inertial`).
 - **Supported ROVER SLAM algorithms**:
   - **ORB-SLAM3** (`orb_slam3`)

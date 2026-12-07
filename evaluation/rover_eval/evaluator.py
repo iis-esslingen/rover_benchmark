@@ -2,7 +2,7 @@
 
 Evaluates SLAM trajectories against ROVER position-only ground truth using
 ``PoseRelation.point_distance`` (ignoring ground-truth orientation) with
-camera-to-prism calibration and modality-aware SE(3) / Sim(3) alignment.
+camera-to-UGV-rotation-axis calibration and modality-aware SE(3) / Sim(3) alignment.
 """
 
 from __future__ import annotations
@@ -177,7 +177,8 @@ def evaluate_trajectory(
             Defaults to ``True`` for ``"mono"`` and ``False`` for metric modalities
             (or ``False`` if neither ``modality`` nor ``correct_scale`` is provided).
         apply_calibration: If ``True`` (default), transforms ``est`` from the camera
-            frame into the total-station prism frame before evaluation.
+            frame to the UGV's rotation axis before evaluation (compensating for the
+            front-mounted camera lever-arm offset).
         yaw_offset_deg: Calibration yaw offset in degrees around z (default ``90.0``).
         t_max_diff: Maximum timestamp difference (seconds) for ``evo`` association.
         t_offset: Constant timestamp offset (seconds) added to ``est`` during association.

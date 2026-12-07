@@ -32,7 +32,7 @@ def build_parser() -> argparse.ArgumentParser:
         "--camera",
         choices=sorted(CAMERA_CALIBRATIONS.keys()),
         default=None,
-        help="Camera sensor used for the camera-to-prism calibration.",
+        help="Camera sensor used to transform the camera trajectory to the UGV rotation axis.",
     )
     parser.add_argument(
         "--algorithm",
@@ -61,7 +61,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--no-calibration",
         action="store_true",
-        help="Skip camera-to-prism calibration transformation (use if trajectory is already transformed).",
+        help="Skip camera-to-rotation-axis calibration transformation (use if trajectory is already transformed).",
     )
     parser.add_argument(
         "--yaw-offset-deg",

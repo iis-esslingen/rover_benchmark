@@ -1,10 +1,11 @@
-"""Camera-to-prism extrinsic calibrations and trajectory transformations for ROVER.
+"""Camera-to-UGV-rotation-axis extrinsic calibrations and trajectory transformations for ROVER.
 
-In the ROVER dataset, ground-truth positions are recorded by a robotic total
-station tracking a prism mounted on the robot platform, whereas SLAM algorithms
-estimate poses in the camera frame. Before comparing an estimated trajectory to
-the ground truth, each estimated pose is transformed into the prism frame using
-the corresponding sensor calibration.
+In the ROVER platform, cameras are mounted at the front of the UGV while the
+ground-truth tracking prism sits on the UGV's rotation axis. When the UGV
+rotates in place (e.g., 360°), a front-mounted camera traces a circle around
+the rotation axis, introducing a lever-arm offset in the estimated SLAM
+trajectory. Before comparing against ground truth, each estimated camera-frame
+pose is transformed to the UGV's rotation axis using the sensor calibration.
 """
 
 from __future__ import annotations
@@ -92,7 +93,7 @@ def transform_poses(
     calibration_matrix: np.ndarray,
     yaw_offset_deg: float = DEFAULT_YAW_OFFSET_DEG,
 ) -> tuple[np.ndarray, np.ndarray]:
-    """Transform camera-frame poses into the ROVER prism frame.
+    """Transform front-mounted camera-frame poses to the UGV rotation axis.
 
     Matches the calibration transformation from the ROVER evaluation notebook:
     for each pose ``(p, q)``, computes:
@@ -152,7 +153,7 @@ def transform_trajectory(
     camera: Union[str, np.ndarray],
     yaw_offset_deg: float = DEFAULT_YAW_OFFSET_DEG,
 ):
-    """Apply the ROVER camera-to-prism calibration to an ``evo`` PoseTrajectory3D.
+    """Apply the ROVER camera-to-rotation-axis calibration to an ``evo`` PoseTrajectory3D.
 
     Args:
         trajectory: An ``evo.core.trajectory.PoseTrajectory3D`` instance.
@@ -160,7 +161,7 @@ def transform_trajectory(
         yaw_offset_deg: Yaw offset in degrees around z (default: ``90.0``).
 
     Returns:
-        A new ``PoseTrajectory3D`` in the calibrated prism frame.
+        A new ``PoseTrajectory3D`` transformed to the UGV's rotation axis.
     """
     from evo.core.trajectory import PoseTrajectory3D
 

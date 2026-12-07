@@ -326,8 +326,8 @@ python3 raw_to_rosbag.py \
 
 `rover_eval` (located in [`evaluation/`](evaluation/)) is a lightweight Python utility library and CLI built on the [`evo`](https://github.com/michaelgrupp/evo) Python API for evaluating generated SLAM trajectories on the ROVER dataset.
 
-Because the ROVER total-station ground truth provides 3D prism positions without orientation, `rover_eval`:
-- Transforms estimated camera-frame trajectories into the tracking prism frame using the ROVER extrinsic calibrations (`d435i`, `t265`, `pi_cam_02`).
+Because the ROVER total-station ground truth provides 3D positions without orientation (measured at the tracking prism aligned with the UGV's rotation axis), `rover_eval`:
+- Transforms estimated camera-frame trajectories to the UGV's rotation axis using the ROVER extrinsic calibrations (`d435i`, `t265`, `pi_cam_02`), compensating for the lever-arm offset of the front-mounted cameras (e.g., when the UGV rotates in place and the cameras trace a circle around the rotation axis).
 - Uses `PoseRelation.point_distance` for both APE and RPE.
 - Automatically selects **Sim(3)** alignment for monocular visual-only runs (`mono`) and **SE(3)** alignment for metric modalities (`mono-inertial`, `stereo`, `stereo-inertial`, `rgbd`, `rgbd-inertial`).
 - Supports all benchmarked SLAM methods: `orb_slam3`, `open_vins`, `droid_slam`, `dpv_slam`, `vins_fusion`, and `svo_pro`.
@@ -360,7 +360,7 @@ rover-eval \
 - `est`: Path(s) to estimated SLAM trajectory file(s). Passing multiple files aggregates mean/std RMSE and tracking success across trials.
 - `algorithm`: *(Optional)* SLAM algorithm (`orb_slam3`, `open_vins`, `droid_slam`, `dpv_slam`, `vins_fusion`, `svo_pro`).
 - `modality`: *(Optional)* Sensor modality (`mono`, `mono-inertial`, `stereo`, `stereo-inertial`, `rgbd`, `rgbd-inertial`).
-- `camera`: Camera sensor used for camera-to-prism calibration (`d435i`, `t265`, `pi_cam_02`). Use `--no-calibration` if the trajectory is already transformed.
+- `camera`: Camera sensor used to transform the camera trajectory to the UGV rotation axis (`d435i`, `t265`, `pi_cam_02`). Use `--no-calibration` if the trajectory is already transformed.
 - `rpe`: *(Optional)* Also compute Relative Pose Error (default: 1 m delta, all pairs).
 - `plot`: *(Optional)* Save a 2D XY trajectory plot colored by APE (single trajectory only).
 - `output-json`: *(Optional)* Write the evaluation summary to a JSON file.
