@@ -324,7 +324,65 @@ python3 raw_to_rosbag.py \
 
 <details><summary>Evaluation</summary>
 
-  tbd.
+`rover_eval` (located in [`evaluation/`](evaluation/)) is a lightweight Python utility library and CLI built on the [`evo`](https://github.com/michaelgrupp/evo) Python API for evaluating generated SLAM trajectories on the ROVER dataset.
+
+Because the ROVER total-station ground truth provides 3D prism positions without orientation, `rover_eval`:
+- Transforms estimated camera-frame trajectories into the tracking prism frame using the ROVER extrinsic calibrations (`d435i`, `t265`, `pi_cam_02`).
+- Uses `PoseRelation.point_distance` for both APE and RPE.
+- Automatically selects **Sim(3)** alignment for monocular visual-only runs (`mono`) and **SE(3)** alignment for metric modalities (`mono-inertial`, `stereo`, `stereo-inertial`, `rgbd`, `rgbd-inertial`).
+- Supports all benchmarked SLAM methods: `orb_slam3`, `open_vins`, `droid_slam`, `dpv_slam`, `vins_fusion`, and `svo_pro`.
+
+### Installation
+
+```bash
+pip install ./evaluation
+# With plotting support:
+pip install "./evaluation[plot]"
+```
+
+### CLI Command Syntax
+
+```bash
+rover-eval \
+    --gt <ground_truth_path> \
+    --est <trajectory_path> [<trajectory_path_2> ...] \
+    --algorithm <algorithm> \
+    --modality <modality> \
+    --camera <camera> \
+    [--rpe] \
+    [--plot <plot_path>] \
+    [--output-json <output_json>]
+```
+
+#### Parameters:
+
+- `gt`: Path to the ground-truth trajectory file (TUM, position-only `t x y z`, or EuRoC CSV).
+- `est`: Path(s) to estimated SLAM trajectory file(s). Passing multiple files aggregates mean/std RMSE and tracking success across trials.
+- `algorithm`: *(Optional)* SLAM algorithm (`orb_slam3`, `open_vins`, `droid_slam`, `dpv_slam`, `vins_fusion`, `svo_pro`).
+- `modality`: *(Optional)* Sensor modality (`mono`, `mono-inertial`, `stereo`, `stereo-inertial`, `rgbd`, `rgbd-inertial`).
+- `camera`: Camera sensor used for camera-to-prism calibration (`d435i`, `t265`, `pi_cam_02`). Use `--no-calibration` if the trajectory is already transformed.
+- `rpe`: *(Optional)* Also compute Relative Pose Error (default: 1 m delta, all pairs).
+- `plot`: *(Optional)* Save a 2D XY trajectory plot colored by APE (single trajectory only).
+- `output-json`: *(Optional)* Write the evaluation summary to a JSON file.
+
+### Python API Example
+
+```python
+from rover_eval import evaluate_trajectory, evaluate_trials
+
+res = evaluate_trajectory(
+    gt="/path/to/groundtruth.txt",
+    est="/path/to/slam_trajectory.txt",
+    algorithm="droid-slam",
+    modality="mono",
+    camera="d435i",
+    compute_rpe=True,
+)
+print(f"APE RMSE: {res.ape_rmse:.4f} m | RPE RMSE: {res.rpe_rmse:.4f} m")
+```
+
+For more options and multi-trial examples, see [`evaluation/README.md`](evaluation/README.md).
+
 </details>
 
 ## Citing
