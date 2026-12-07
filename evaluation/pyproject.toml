@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "rover-eval"
+version = "0.1.0"
+description = "Lightweight trajectory evaluation library for the ROVER Visual SLAM Benchmark using evo."
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+dependencies = [
+    "evo>=1.25.0",
+    "numpy>=1.21.0",
+    "scipy>=1.7.0",
+]
+
+[project.optional-dependencies]
+plot = ["matplotlib>=3.5.0"]
+dev = ["pytest>=7.0.0"]
+
+[project.scripts]
+rover-eval = "rover_eval.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["rover_eval*"]
